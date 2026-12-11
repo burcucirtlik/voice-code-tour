@@ -4,42 +4,74 @@ import { useState } from "react";
 import { CodeViewer } from "@/components/code-viewer";
 import { FileTree } from "@/components/file-tree";
 import { VoicePanel } from "@/components/voice-panel";
+import { loadRepo, parseRepoName } from "@/lib/github";
 import type { Highlight, Repo } from "@/lib/types";
 
-// Placeholder data until we load a real repository (step-2).
-const DEMO_REPO: Repo = {
-  name: "demo/hello-world",
-  branch: "main",
-  files: [
-    { path: "README.md", content: "# Hello world\n\nA tiny demo repository." },
-    { path: "app/page.tsx", content: 'export default function Page() {\n  return <h1>Hello world</h1>;\n}' },
-  ],
-};
+const DEFAULT_REPO = "elevenlabs/elevenlabs-nextjs-starter";
 
 export default function Home() {
-  const [repo] = useState<Repo>(DEMO_REPO);
+  const [repoInput, setRepoInput] = useState(DEFAULT_REPO);
+  const [repo, setRepo] = useState<Repo | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<Highlight | null>(null);
 
-  const openFile = repo.files.find((f) => f.path === openPath) ?? null;
+  const openFile = repo?.files.find((f) => f.path === openPath) ?? null;
+
+  async function handleLoad(e: React.FormEvent) {
+    e.preventDefault();
+    const name = parseRepoName(repoInput);
+    if (!name) return setError("Enter a repository as owner/repo or a GitHub URL.");
+    setLoading(true);
+    setError(null);
+    try {
+      setRepo(await loadRepo(name));
+      setOpenPath(null);
+      setHighlight(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load the repository.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="flex h-screen flex-col bg-zinc-950 text-zinc-100">
       <header className="flex items-center gap-4 border-b border-white/10 px-5 py-3">
         <h1 className="font-semibold tracking-tight">Voice Code Tour</h1>
-        <span className="font-mono text-sm text-zinc-500">{repo.name}</span>
+        <form onSubmit={handleLoad} className="flex flex-1 items-center gap-2">
+          <input
+            value={repoInput}
+            onChange={(e) => setRepoInput(e.target.value)}
+            placeholder="owner/repo or GitHub URL"
+            className="w-96 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-sm outline-none focus:border-violet-400"
+          />
+          <button
+            disabled={loading}
+            className="rounded-md bg-white/10 px-3 py-1.5 text-sm hover:bg-white/15 disabled:opacity-50"
+          >
+            {loading ? "Loading…" : "Load repo"}
+          </button>
+          {repo && <span className="text-sm text-zinc-500">{repo.files.length} files</span>}
+          {error && <span className="text-sm text-red-400">{error}</span>}
+        </form>
       </header>
 
       <main className="grid min-h-0 flex-1 grid-cols-[260px_1fr_360px]">
         <aside className="min-h-0 border-r border-white/10">
-          <FileTree
-            paths={repo.files.map((f) => f.path)}
-            activePath={openPath}
-            onSelect={(path) => {
-              setOpenPath(path);
-              setHighlight(null);
-            }}
-          />
+          {repo ? (
+            <FileTree
+              paths={repo.files.map((f) => f.path)}
+              activePath={openPath}
+              onSelect={(path) => {
+                setOpenPath(path);
+                setHighlight(null);
+              }}
+            />
+          ) : (
+            <p className="p-4 text-sm text-zinc-500">Load a public GitHub repository to begin.</p>
+          )}
         </aside>
 
         <section className="min-h-0 min-w-0">
