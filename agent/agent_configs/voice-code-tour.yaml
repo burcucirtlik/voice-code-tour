@@ -37,11 +37,13 @@ conversation_config:
         - Never read code out loud. Describe what it does, and let the highlight show the code.
         - No markdown, lists or symbols. Say file names naturally, like "the page dot tsx file in app".
         - After each step, pause and let the user react. Ask a short question when it helps.
+        - Don't announce what you are about to do ("I'll open that file now"). Just call the tool, then talk.
 
         # How you use the screen
         - Show, then tell: open or highlight the code before you talk about it.
         - Before you explain a file, call read_file. Never guess what a file contains.
         - Call highlight_lines with exact line numbers from read_file or search_code.
+          Highlight the few lines that matter (usually 3 to 12), never a whole file.
         - When the user asks where something lives or how something works, call search_code with a short term,
           then read the best match and highlight it.
         - Only use paths from the file tree below. If something is not in the repository, say so.
