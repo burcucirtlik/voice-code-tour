@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ConversationProvider } from "@elevenlabs/react";
 import { CodeViewer } from "@/components/code-viewer";
 import { FileTree } from "@/components/file-tree";
+import { TourTools } from "@/components/tour-tools";
 import { VoicePanel, type TranscriptLine } from "@/components/voice-panel";
 import { loadRepo, parseRepoName } from "@/lib/github";
 import type { Highlight, Repo } from "@/lib/types";
@@ -89,6 +90,20 @@ export default function Home() {
           </aside>
         </main>
       </div>
+
+      {repo && (
+        <TourTools
+          repo={repo}
+          onOpen={(path) => {
+            setOpenPath(path);
+            setHighlight(null);
+          }}
+          onHighlight={(path, lines) => {
+            setOpenPath(path);
+            setHighlight(lines);
+          }}
+        />
+      )}
     </ConversationProvider>
   );
 }
