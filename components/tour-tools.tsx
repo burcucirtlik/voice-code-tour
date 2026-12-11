@@ -1,6 +1,7 @@
 "use client";
 
 import { useConversationClientTool } from "@elevenlabs/react";
+import { searchFiles, withLineNumbers } from "@/lib/code-text";
 import type { Highlight, Repo } from "@/lib/types";
 
 /**
@@ -32,6 +33,19 @@ export function TourTools({
   useConversationClientTool("highlight_lines", ({ path, start_line, end_line }) => {
     const file = findFile(String(path));
     if (file) onHighlight(file.path, { start: Number(start_line), end: Number(end_line) });
+  });
+
+  // ── Data tools ────────────────────────────────────────────
+  // "expects_response": true. The agent waits, and whatever we return becomes its context.
+
+  useConversationClientTool("read_file", ({ path }) => {
+    const file = findFile(String(path));
+    if (!file) return `No file at "${path}". Use a path from the file tree.`;
+    return withLineNumbers(file.content);
+  });
+
+  useConversationClientTool("search_code", ({ query }) => {
+    return searchFiles(repo.files, String(query));
   });
 
   return null;
