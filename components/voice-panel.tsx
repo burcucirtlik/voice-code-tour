@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useConversationControls, useConversationMode, useConversationStatus } from "@elevenlabs/react";
 import type { Repo } from "@/lib/types";
 
@@ -13,6 +13,10 @@ export function VoicePanel({ repo, transcript }: { repo: Repo | null; transcript
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
   const [error, setError] = useState<string | null>(null);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [transcript]);
 
   async function startTour() {
     if (!repo) return;
@@ -30,7 +34,10 @@ export function VoicePanel({ repo, transcript }: { repo: Repo | null; transcript
         conversationToken: token,
         dynamicVariables: {
           repo_name: repo.name,
-          file_tree: repo.files.map((f) => f.path).join("\n").slice(0, MAX_TREE_CHARS),
+          file_tree: repo.files
+            .map((f) => f.path)
+            .join("\n")
+            .slice(0, MAX_TREE_CHARS),
         },
       });
     } catch (err) {
@@ -72,6 +79,7 @@ export function VoicePanel({ repo, transcript }: { repo: Repo | null; transcript
             {line.text}
           </p>
         ))}
+        <div ref={end} />
       </div>
     </div>
   );

@@ -1,7 +1,46 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ThemedToken } from "shiki";
 import type { Highlight } from "@/lib/types";
+
+const LANGS: Record<string, string> = {
+  ts: "ts",
+  tsx: "tsx",
+  js: "js",
+  jsx: "jsx",
+  mjs: "js",
+  cjs: "js",
+  json: "json",
+  md: "md",
+  css: "css",
+  html: "html",
+  yml: "yaml",
+  yaml: "yaml",
+  py: "python",
+};
+
+/** Syntax-highlights in the background; renders plain text until the tokens are ready. */
+function useTokens(path: string | null, content: string | null) {
+  const [result, setResult] = useState<{ key: string; tokens: ThemedToken[][] } | null>(null);
+  const key = `${path}\n${content}`;
+
+  useEffect(() => {
+    const lang = LANGS[path?.split(".").pop() ?? ""];
+    if (!lang || content === null) return;
+    let cancelled = false;
+    import("shiki/bundle/web").then(({ codeToTokensBase }) =>
+      codeToTokensBase(content, { lang: lang as "ts", theme: "github-dark-default" })
+        .then((tokens) => !cancelled && setResult({ key, tokens }))
+        .catch(() => {}),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key, path, content]);
+
+  return result?.key === key ? result.tokens : null;
+}
 
 export function CodeViewer({
   path,
@@ -13,6 +52,7 @@ export function CodeViewer({
   highlight: Highlight | null;
 }) {
   const firstHighlighted = useRef<HTMLDivElement>(null);
+  const tokens = useTokens(path, content);
 
   // Bring the highlighted lines into view whenever the agent highlights something.
   useEffect(() => {
@@ -45,7 +85,15 @@ export function CodeViewer({
               }`}
             >
               <span className="w-14 shrink-0 select-none pr-4 text-right text-zinc-600">{n}</span>
-              <span className="whitespace-pre pr-6 text-zinc-200">{line || " "}</span>
+              <span className="whitespace-pre pr-6 text-zinc-200">
+                {tokens?.[i]
+                  ? tokens[i].map((t, j) => (
+                      <span key={j} style={{ color: t.color }}>
+                        {t.content}
+                      </span>
+                    ))
+                  : line || " "}
+              </span>
             </div>
           );
         })}

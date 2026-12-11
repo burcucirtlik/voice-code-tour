@@ -4,9 +4,9 @@ import { useState } from "react";
 import { ConversationProvider } from "@elevenlabs/react";
 import { CodeViewer } from "@/components/code-viewer";
 import { FileTree } from "@/components/file-tree";
+import { ToolLog, type ToolCall } from "@/components/tool-log";
 import { TourTools } from "@/components/tour-tools";
 import { VoicePanel, type TranscriptLine } from "@/components/voice-panel";
-import { loadRepo, parseRepoName } from "@/lib/github";
 import type { Highlight, Repo } from "@/lib/types";
 
 const DEFAULT_REPO = "elevenlabs/elevenlabs-nextjs-starter";
@@ -19,17 +19,19 @@ export default function Home() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
+  const [toolCalls, setToolCalls] = useState<ToolCall[]>([]);
 
   const openFile = repo?.files.find((f) => f.path === openPath) ?? null;
 
   async function handleLoad(e: React.FormEvent) {
     e.preventDefault();
-    const name = parseRepoName(repoInput);
-    if (!name) return setError("Enter a repository as owner/repo or a GitHub URL.");
     setLoading(true);
     setError(null);
     try {
-      setRepo(await loadRepo(name));
+      const res = await fetch(`/api/repo?name=${encodeURIComponent(repoInput)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setRepo(data);
       setOpenPath(null);
       setHighlight(null);
     } catch (err) {
@@ -41,7 +43,10 @@ export default function Home() {
 
   return (
     <ConversationProvider
-      onConnect={() => setTranscript([])}
+      onConnect={() => {
+        setTranscript([]);
+        setToolCalls([]);
+      }}
       onMessage={({ role, message }) => setTranscript((t) => [...t, { role, text: message }])}
     >
       <div className="flex h-screen flex-col bg-zinc-950 text-zinc-100">
@@ -65,7 +70,7 @@ export default function Home() {
           </form>
         </header>
 
-        <main className="grid min-h-0 flex-1 grid-cols-[260px_1fr_360px]">
+        <main className="grid min-h-0 flex-1 grid-cols-[260px_1fr_380px]">
           <aside className="min-h-0 border-r border-white/10">
             {repo ? (
               <FileTree
@@ -85,8 +90,13 @@ export default function Home() {
             <CodeViewer path={openPath} content={openFile?.content ?? null} highlight={highlight} />
           </section>
 
-          <aside className="min-h-0 border-l border-white/10">
-            <VoicePanel repo={repo} transcript={transcript} />
+          <aside className="grid min-h-0 grid-rows-[1fr_42%] border-l border-white/10">
+            <div className="min-h-0">
+              <VoicePanel repo={repo} transcript={transcript} />
+            </div>
+            <div className="min-h-0 border-t border-white/10">
+              <ToolLog calls={toolCalls} />
+            </div>
           </aside>
         </main>
       </div>
@@ -102,6 +112,7 @@ export default function Home() {
             setOpenPath(path);
             setHighlight(lines);
           }}
+          onToolCall={(call) => setToolCalls((calls) => [...calls, { ...call, id: calls.length }])}
         />
       )}
     </ConversationProvider>

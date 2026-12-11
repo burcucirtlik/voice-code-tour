@@ -17,9 +17,9 @@ export function parseRepoName(input: string): string | null {
 }
 
 /**
- * Loads a public GitHub repository into memory: the file tree from the GitHub API,
- * then every text file from raw.githubusercontent.com. Keeping the files in memory
- * makes the agent's read_file and search_code tools answer instantly.
+ * Loads a public GitHub repository: the file tree from the GitHub API, then every text file
+ * from raw.githubusercontent.com. Runs on the server (see app/api/repo/route.ts), so an optional
+ * GITHUB_TOKEN raises the API limit from 60 to 5,000 requests an hour.
  */
 export async function loadRepo(name: string): Promise<Repo> {
   const meta = await getJson(`https://api.github.com/repos/${name}`);
@@ -27,8 +27,9 @@ export async function loadRepo(name: string): Promise<Repo> {
 
   const tree = await getJson(`https://api.github.com/repos/${name}/git/trees/${branch}?recursive=1`);
   const paths: string[] = tree.tree
-    .filter((item: { type: string; size?: number; path: string }) =>
-      item.type === "blob" && (item.size ?? 0) <= MAX_FILE_BYTES && !SKIP.some((re) => re.test(item.path)),
+    .filter(
+      (item: { type: string; size?: number; path: string }) =>
+        item.type === "blob" && (item.size ?? 0) <= MAX_FILE_BYTES && !SKIP.some((re) => re.test(item.path)),
     )
     .map((item: { path: string }) => item.path)
     .slice(0, MAX_FILES);
@@ -44,9 +45,14 @@ export async function loadRepo(name: string): Promise<Repo> {
 }
 
 async function getJson(url: string) {
-  const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-  if (!res.ok) {
-    throw new Error(res.status === 404 ? "Repository not found (is it public?)" : `GitHub returned ${res.status}`);
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+
+  const res = await fetch(url, { headers });
+  if (res.status === 404) throw new Error("Repository not found (is it public?)");
+  if (res.status === 403 || res.status === 429) {
+    throw new Error("GitHub rate limit reached. Add a GITHUB_TOKEN to .env.local, or try again later.");
   }
+  if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
   return res.json();
 }
