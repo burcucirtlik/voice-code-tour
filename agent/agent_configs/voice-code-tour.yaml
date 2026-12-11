@@ -71,4 +71,4 @@ conversation_config:
           first_message: "Merhaba! {{repo_name}} reposunda sana rehberlik edeceğim. Genel bir turla mı başlayalım, yoksa aradığın belirli bir şey var mı?"
 platform_settings:
   auth:
-    enable_auth: true   # the app connects with a short-lived signed URL from our server
+    enable_auth: true   # the app connects with a short-lived conversation token from our server
