@@ -1,20 +1,43 @@
 "use client";
 
+import { useState } from "react";
+import { useConversationControls, useConversationMode, useConversationStatus } from "@elevenlabs/react";
+import type { Repo } from "@/lib/types";
+
 export type TranscriptLine = { role: "user" | "agent"; text: string };
 
-export function VoicePanel({
-  status,
-  transcript,
-  onStart,
-  onEnd,
-  canStart,
-}: {
-  status: "disconnected" | "connecting" | "connected";
-  transcript: TranscriptLine[];
-  onStart: () => void;
-  onEnd: () => void;
-  canStart: boolean;
-}) {
+const MAX_TREE_CHARS = 6000;
+
+export function VoicePanel({ repo, transcript }: { repo: Repo | null; transcript: TranscriptLine[] }) {
+  const { startSession, endSession } = useConversationControls();
+  const { status } = useConversationStatus();
+  const { isSpeaking } = useConversationMode();
+  const [error, setError] = useState<string | null>(null);
+
+  async function startTour() {
+    if (!repo) return;
+    setError(null);
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      // 1. Ask our own server for a short-lived token (the API key stays on the server).
+      const res = await fetch("/api/conversation-token");
+      const { token, error } = await res.json();
+      if (!res.ok) throw new Error(error);
+
+      // 2. Connect, and tell the agent which repository it is touring.
+      await startSession({
+        conversationToken: token,
+        dynamicVariables: {
+          repo_name: repo.name,
+          file_tree: repo.files.map((f) => f.path).join("\n").slice(0, MAX_TREE_CHARS),
+        },
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start the tour.");
+    }
+  }
+
   const connected = status === "connected";
 
   return (
@@ -24,13 +47,13 @@ export function VoicePanel({
           <span
             className={`h-2 w-2 rounded-full ${
               connected ? "bg-emerald-400" : status === "connecting" ? "bg-amber-400" : "bg-zinc-600"
-            }`}
+            } ${isSpeaking ? "animate-pulse" : ""}`}
           />
-          {status}
+          {connected ? (isSpeaking ? "speaking" : "listening") : status}
         </span>
         <button
-          onClick={connected ? onEnd : onStart}
-          disabled={!canStart || status === "connecting"}
+          onClick={connected ? () => endSession() : startTour}
+          disabled={!repo || status === "connecting"}
           className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-40 ${
             connected ? "bg-zinc-700 text-white hover:bg-zinc-600" : "bg-violet-500 text-white hover:bg-violet-400"
           }`}
@@ -38,6 +61,7 @@ export function VoicePanel({
           {connected ? "End tour" : "Start tour"}
         </button>
       </div>
+      {error && <p className="border-b border-white/10 p-4 text-sm text-red-400">{error}</p>}
       <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
         {transcript.length === 0 && <p className="text-zinc-500">The conversation will appear here.</p>}
         {transcript.map((line, i) => (
