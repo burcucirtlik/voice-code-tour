@@ -2,7 +2,9 @@
     "agents": [
         {
             "config": "agent_configs/voice-code-tour.yaml",
-            "id": "agent_0501m9kdyaf4etss1wsmv8h67fcg"
+            "id": "agent_0501m9kdyaf4etss1wsmv8h67fcg",
+            "branch_id": "agtbrch_0501m9kdybfdezeat632c1rrntaj",
+            "version_id": "agtvrsn_0601m9kf66kbe9gb62gaycvzp6dm"
         }
     ]
 }
