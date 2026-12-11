@@ -1,0 +1,22 @@
+{
+  "type": "client",
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "name": "read_file",
+  "description": "Read the contents of a file from the repository. Returns the code with line numbers. Always read a file before explaining it.",
+  "expects_response": true,
+  "response_timeout_secs": 10,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "File path relative to the repository root, exactly as it appears in the file tree."
+      }
+    },
+    "required": [
+      "path"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "client",
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "name": "highlight_lines",
+  "description": "Highlight a range of lines in a file so the user can follow along. Opens the file if it is not open yet. Use line numbers you got from read_file or search_code, never guessed ones.",
+  "expects_response": false,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "File path relative to the repository root, e.g. app/page.tsx."
+      },
+      "start_line": {
+        "type": "integer",
+        "description": "First line to highlight (1-based)."
+      },
+      "end_line": {
+        "type": "integer",
+        "description": "Last line to highlight (1-based, inclusive)."
+      }
+    },
+    "required": [
+      "path",
+      "start_line",
+      "end_line"
+    ]
+  }
+}

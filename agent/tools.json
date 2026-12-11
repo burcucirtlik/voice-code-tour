@@ -1,0 +1,24 @@
+{
+    "tools": [
+        {
+            "type": "client",
+            "config": "./tool_configs/open_file.json",
+            "id": "tool_3701m9kdwqyrf6t8cxhjtt7wkwdz"
+        },
+        {
+            "type": "client",
+            "config": "./tool_configs/highlight_lines.json",
+            "id": "tool_9801m9kdwrz3f0wscbrqyhct46zp"
+        },
+        {
+            "type": "client",
+            "config": "./tool_configs/read_file.json",
+            "id": "tool_6701m9kdwswkftx91wapvq529pn0"
+        },
+        {
+            "type": "client",
+            "config": "./tool_configs/search_code.json",
+            "id": "tool_3901m9kdwttgfvba6z39v2twnae7"
+        }
+    ]
+}

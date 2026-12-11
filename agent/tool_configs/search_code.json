@@ -1,0 +1,22 @@
+{
+  "type": "client",
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "name": "search_code",
+  "description": "Search all files in the repository for a word or phrase. Returns matching lines as path:line: text. Use it when the user asks where something lives or how something is handled.",
+  "expects_response": true,
+  "response_timeout_secs": 10,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive text to search for, e.g. API_KEY or useConversation. Use a short, specific term."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  }
+}

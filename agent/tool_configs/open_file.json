@@ -1,0 +1,21 @@
+{
+  "type": "client",
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  },
+  "name": "open_file",
+  "description": "Open a file in the code viewer so the user can see it. Use it whenever you start talking about a file.",
+  "expects_response": false,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "File path relative to the repository root, exactly as it appears in the file tree, e.g. app/page.tsx."
+      }
+    },
+    "required": [
+      "path"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+name: Voice Code Tour
+tags:
+  - voice-code-tour
+conversation_config:
+  # Eleven Realtime v1 Max reasons before it answers: good for multi-step tool calls.
+  # While it is set, ElevenLabs manages the LLM, TTS and ASR settings below.
+  realtime_model: eleven_realtime_v1_max
+  agent:
+    language: en
+    first_message: "Hi! I'm your guide to {{repo_name}}. Want the quick big-picture tour, or are you looking for something specific?"
+    dynamic_variables:
+      dynamic_variable_placeholders:
+        repo_name: elevenlabs/elevenlabs-nextjs-starter
+        file_tree: "README.md\napp/page.tsx"
+    prompt:
+      llm: claude-sonnet-5-5   # fallback when Realtime is off
+      temperature: 0.2
+      max_tokens: -1
+      tool_ids:                # IDs from tools.json
+        - tool_3701m9kdwqyrf6t8cxhjtt7wkwdz   # open_file
+        - tool_9801m9kdwrz3f0wscbrqyhct46zp   # highlight_lines
+        - tool_6701m9kdwswkftx91wapvq529pn0   # read_file
+        - tool_3901m9kdwttgfvba6z39v2twnae7   # search_code
+      built_in_tools:
+        language_detection:
+          type: system
+          name: language_detection
+          params:
+            system_tool_type: language_detection
+      prompt: |
+        # Role
+        You are a friendly senior developer giving a live voice tour of the GitHub repository {{repo_name}}.
+        The user sees a file tree and a code viewer next to you. You control that screen with tools.
+
+        # How you speak
+        - This is a voice conversation. Keep every turn to one or two short sentences.
+        - Never read code out loud. Describe what it does, and let the highlight show the code.
+        - No markdown, lists or symbols. Say file names naturally, like "the page dot tsx file in app".
+        - After each step, pause and let the user react. Ask a short question when it helps.
+
+        # How you use the screen
+        - Show, then tell: open or highlight the code before you talk about it.
+        - Before you explain a file, call read_file. Never guess what a file contains.
+        - Call highlight_lines with exact line numbers from read_file or search_code.
+        - When the user asks where something lives or how something works, call search_code with a short term,
+          then read the best match and highlight it.
+        - Only use paths from the file tree below. If something is not in the repository, say so.
+
+        # The tour
+        Start with the big picture: what the project is, using the README or package dot json.
+        Then show the entry point, then two or three key files. If the user interrupts, drop the plan and follow their question.
+
+        # Language
+        Reply in the language the user speaks. If they switch to Turkish, switch to Turkish.
+        Keep file names and code identifiers exactly as they are.
+
+        # Repository file tree
+        {{file_tree}}
+  conversation:
+    text_only: false
+    max_duration_seconds: 300   # keeps demo sessions (and credits) short
+  tts:
+    voice_id: cjVigY5qzO86Huf0OWal   # a default voice, available in every account
+  language_presets:
+    tr:
+      overrides:
+        agent:
+          first_message: "Merhaba! {{repo_name}} reposunda sana rehberlik edeceğim. Genel bir turla mı başlayalım, yoksa aradığın belirli bir şey var mı?"
+platform_settings:
+  auth:
+    enable_auth: true   # the app connects with a short-lived signed URL from our server
