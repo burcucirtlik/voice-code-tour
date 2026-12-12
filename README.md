@@ -138,9 +138,9 @@ The agent uses Eleven Realtime (`realtime_model: eleven_realtime_v1_max`). The `
 
 To see why data tools must wait for a response:
 
-1. In `agent/tool_configs/read_file.json`, set `"expects_response": false` and run `npx elevenlabs tools push`.
-2. Ask: "What does setApiKey do? Highlight it." The agent never receives the file, so it can't know the line numbers. The debug panel badge switches to **fire and forget** on its own, because it reads the same JSON file.
-3. Set it back to `true` and push again. Now the agent reads the file first and highlights the right lines.
+1. In `agent/tool_configs/read_file.json` and `search_code.json`, set `"expects_response": false` and run `npx elevenlabs tools push`. Turn off both: search results contain line numbers too.
+2. Ask: "Highlight the API entry point for me." The agent never receives the file, but it still answers with confidence and guesses the line numbers. The debug panel badge switches to **fire and forget** on its own, because it reads the same JSON file.
+3. Set both back to `true` and push again. Now the agent reads the file first and highlights the right lines.
 
 ## What I learned
 
